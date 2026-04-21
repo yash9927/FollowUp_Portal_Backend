@@ -1,0 +1,20 @@
+const express = require('express');
+const cors = require('cors');
+const routes = require('./routes');
+const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.get('/health', (req, res) => {
+  res.status(200).json({ ok: true, service: 'followup-api' });
+});
+
+app.use('/api', routes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+module.exports = app;

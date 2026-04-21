@@ -1,0 +1,10 @@
+const mongoose = require('mongoose');
+
+const TemplateSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  type: { type: String, enum: ['whatsapp', 'email'], required: true },
+  message: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now }
+});
+
+module.exports = mongoose.model('Template', TemplateSchema);

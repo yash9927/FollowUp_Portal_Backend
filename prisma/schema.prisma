@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  userId       Int      @id @default(autoincrement()) @map("UserID")
+  email        String   @unique @map("Email") @db.VarChar(255)
+  passwordHash String   @map("PasswordHash") @db.VarChar(255)
+  name         String   @map("Name") @db.VarChar(150)
+  createdAt    DateTime @default(now()) @map("CreatedAt")
+  updatedAt    DateTime @updatedAt @map("UpdatedAt")
+
+  @@map("Users")
+}
+
+model Employee {
+  employeeId   Int      @id @default(autoincrement()) @map("EmployeeID")
+  employeeCode String   @unique @map("EmployeeCode") @db.VarChar(32)
+  firstName    String   @map("FirstName") @db.VarChar(100)
+  lastName     String   @map("LastName") @db.VarChar(100)
+  email        String   @unique @map("Email") @db.VarChar(255)
+  department   String?  @map("Department") @db.VarChar(100)
+  isActive     Boolean  @default(true) @map("IsActive")
+  createdAt    DateTime @default(now()) @map("CreatedAt")
+  updatedAt    DateTime @updatedAt @map("UpdatedAt")
+
+  @@map("Employees")
+}
+
+model Customer {
+  customerId   Int      @id @default(autoincrement()) @map("CustomerID")
+  name         String   @map("Name") @db.VarChar(255)
+  phone        String   @map("Phone") @db.VarChar(50)
+  email        String?  @map("Email") @db.VarChar(255)
+  service      String   @map("Service") @db.VarChar(255)
+  status       String   @default("lead") @map("Status") @db.VarChar(32)
+  nextFollowup String?  @map("NextFollowup") @db.VarChar(32)
+  notes        String?  @map("Notes") @db.Text
+  createdAt    DateTime @default(now()) @map("CreatedAt")
+  updatedAt    DateTime @updatedAt @map("UpdatedAt")
+
+  followups      Followup[]
+  communications Communication[]
+
+  @@map("Customers")
+}
+
+model Followup {
+  followupId   Int      @id @default(autoincrement()) @map("FollowupID")
+  customerId   Int      @map("CustomerID")
+  customerName String   @map("CustomerName") @db.VarChar(255)
+  followupDate String   @map("FollowupDate") @db.VarChar(16)
+  followupTime String   @map("FollowupTime") @db.VarChar(16)
+  type         String   @default("call") @map("Type") @db.VarChar(32)
+  priority     String   @default("medium") @map("Priority") @db.VarChar(16)
+  status       String   @default("pending") @map("Status") @db.VarChar(16)
+  notes        String?  @map("Notes") @db.Text
+  createdAt    DateTime @default(now()) @map("CreatedAt")
+  updatedAt    DateTime @updatedAt @map("UpdatedAt")
+
+  customer Customer @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([followupDate])
+  @@map("Followups")
+}
+
+model Communication {
+  communicationId Int      @id @default(autoincrement()) @map("CommunicationID")
+  customerId      Int      @map("CustomerID")
+  customerName    String   @map("CustomerName") @db.VarChar(255)
+  type            String   @map("Type") @db.VarChar(32)
+  direction       String   @map("Direction") @db.VarChar(16)
+  date            DateTime @default(now()) @map("CommDate")
+  duration        String?  @map("Duration") @db.VarChar(32)
+  notes           String?  @map("Notes") @db.Text
+  message         String?  @map("Message") @db.Text
+  subject         String?  @map("Subject") @db.VarChar(500)
+  createdAt       DateTime @default(now()) @map("CreatedAt")
+
+  customer Customer @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("Communications")
+}
+
+model Template {
+  templateId Int      @id @default(autoincrement()) @map("TemplateID")
+  name       String   @map("Name") @db.VarChar(255)
+  type       String   @map("Type") @db.VarChar(32)
+  message    String   @map("Message") @db.Text
+  createdAt  DateTime @default(now()) @map("CreatedAt")
+  updatedAt  DateTime @updatedAt @map("UpdatedAt")
+
+  @@map("Templates")
+}

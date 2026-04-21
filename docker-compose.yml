@@ -1,0 +1,17 @@
+# Start PostgreSQL locally without installing it on Windows:
+#   docker compose up -d
+# Then: npm run prisma:push
+services:
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: followup_db
+    volumes:
+      - followup_pgdata:/var/lib/postgresql/data
+
+volumes:
+  followup_pgdata:
